@@ -1,0 +1,1609 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+/* The app's typeface (loaded in index.html), used everywhere but the code:
+   the editor keeps its own monospace font, as do the code signatures in the
+   Built-ins reference. Inter's digits all have the same width
+   (tabular-nums), which keeps the rolling numbers steady. */
+:root {
+  --ui-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Colour themes ──────────────────────────────────────────────────────── */
+
+/* Every colour in the UI comes from these tokens, set on .app. The block
+   below is the default ("midnight"); each .app[data-theme="<id>"] block after
+   it swaps in its own palette. The *-rgb tokens are the same colours as
+   comma-separated channels, for translucent tints: rgba(var(--accent-rgb), a).
+   The derived tokens at the end are computed from the rest, so the themes
+   don't repeat them. */
+.app {
+  color-scheme: dark;
+  --bg: #1a1a2e;            /* the app's background */
+  --bg-deep: #0f0f1e;       /* the code column, deep panels */
+  --bg-editor: #0d0d1a;     /* the code editor */
+  --bg-canvas: #0a0a14;     /* behind the drawing */
+  --surface: #1c1c36;       /* buttons, headers */
+  --surface-hover: #26264a;
+  --surface-raised: #2a2a4a;
+  --track: #23233f;         /* a slider's empty track */
+  --border: #3a3a5e;
+  --border-strong: #4a4a8a;
+  --text: #d4c5a0;
+  --text-muted: #b8a888;
+  --text-dim: #6a7a8a;
+  --label: #8a8aca;         /* small uppercase labels and headings */
+  --accent: #e8d8b0;
+  --accent-rgb: 232, 216, 176;
+  --on-accent: #0f0f1e;     /* text on an accent fill */
+  --info: #89ddff;
+  --info-rgb: 137, 221, 255;
+  --danger: #ff8a8a;
+  --danger-rgb: 255, 138, 138;
+  --focus: #6a6aaa;
+  --sheen-rgb: 255, 255, 255; /* faint highlights on glass (hover tints) */
+  --editor-active-line: #16162c;
+  --editor-selection: #2a4a3a;
+  --syn-keyword: #c792ea;
+  --syn-comment: #6a7a6a;
+  --syn-string: #c3e88d;
+  --syn-number: #f78c6c;
+  --syn-atom: #82aaff;
+  --syn-type: #ffcb6b;
+  --syn-var: #d4c5a0;
+  --syn-op: #89ddff;
+  /* Derived. */
+  --accent-glow: rgba(var(--accent-rgb), 0.28);
+  --thumb: color-mix(in srgb, var(--accent) 22%, white);  /* slider thumbs */
+  --glass: color-mix(in srgb, var(--bg) 70%, var(--bg-deep)); /* the library card */
+}
+/* The other themes' labels follow their own border and text colours. */
+.app[data-theme]:not([data-theme="midnight"]) {
+  --label: color-mix(in srgb, var(--border-strong) 40%, var(--text-muted));
+}
+
+/* Peach Fuzz (2024). */
+.app[data-theme="peach"] {
+  --bg: #241b1a; --bg-deep: #1a1312; --bg-editor: #161010; --bg-canvas: #120d0c;
+  --surface: #2e2220; --surface-hover: #3a2b28; --surface-raised: #3a2b28;
+  --track: #3a2a27; --border: #4d3833; --border-strong: #6e4f46;
+  --text: #f3d9c8; --text-muted: #c9a593; --text-dim: #8f7268;
+  --accent: #ffbe98; --accent-rgb: 255, 190, 152; --on-accent: #2a1a14;
+  --info: #9ad8d0; --info-rgb: 154, 216, 208;
+  --danger: #ff8a7a; --danger-rgb: 255, 138, 122;
+  --focus: #c98f72;
+  --editor-active-line: #211817; --editor-selection: #4a3029;
+  --syn-var: #f3d9c8;
+}
+
+/* Viva Magenta (2023). */
+.app[data-theme="magenta"] {
+  --bg: #1f1218; --bg-deep: #160c11; --bg-editor: #13090e; --bg-canvas: #0f070b;
+  --surface: #2a1620; --surface-hover: #381c2a; --surface-raised: #381c2a;
+  --track: #36202b; --border: #4f2a3b; --border-strong: #7a3553;
+  --text: #f2d3dc; --text-muted: #c995a8; --text-dim: #8a6573;
+  --accent: #e0457a; --accent-rgb: 224, 69, 122; --on-accent: #1f0a12;
+  --info: #f7c6a3; --info-rgb: 247, 198, 163;
+  --danger: #ff8f8f; --danger-rgb: 255, 143, 143;
+  --focus: #bb2649;
+  --editor-active-line: #1d0f15; --editor-selection: #4a1c2e;
+  --syn-var: #f2d3dc;
+}
+
+/* Very Peri (2022). */
+.app[data-theme="peri"] {
+  --bg: #17172b; --bg-deep: #10101f; --bg-editor: #0d0d1a; --bg-canvas: #0a0a16;
+  --surface: #1f1f3a; --surface-hover: #2a2a4d; --surface-raised: #2a2a4d;
+  --track: #25254a; --border: #35355f; --border-strong: #50508f;
+  --text: #dcdcf5; --text-muted: #a9a9d6; --text-dim: #6e6e9a;
+  --accent: #8f90e0; --accent-rgb: 143, 144, 224; --on-accent: #10101f;
+  --info: #9fe0ff; --info-rgb: 159, 224, 255;
+  --danger: #ff8aa0; --danger-rgb: 255, 138, 160;
+  --focus: #6667ab;
+  --editor-active-line: #151530; --editor-selection: #2e2e5c;
+  --syn-var: #dcdcf5;
+}
+
+/* Classic Blue (2020). */
+.app[data-theme="classic-blue"] {
+  --bg: #0c1a2b; --bg-deep: #08121f; --bg-editor: #07101b; --bg-canvas: #050c15;
+  --surface: #11253b; --surface-hover: #173250; --surface-raised: #173250;
+  --track: #14304d; --border: #1f4166; --border-strong: #2b5f95;
+  --text: #d6e6f5; --text-muted: #9dbbd8; --text-dim: #60809f;
+  --accent: #6fb1ec; --accent-rgb: 111, 177, 236; --on-accent: #06121f;
+  --info: #9ff0e0; --info-rgb: 159, 240, 224;
+  --danger: #ff8f8f; --danger-rgb: 255, 143, 143;
+  --focus: #0f4c81;
+  --editor-active-line: #0b1726; --editor-selection: #163a5f;
+  --syn-var: #d6e6f5;
+}
+
+/* Living Coral (2019). */
+.app[data-theme="coral"] {
+  --bg: #1c1a1d; --bg-deep: #141215; --bg-editor: #110f12; --bg-canvas: #0d0b0e;
+  --surface: #262326; --surface-hover: #322e31; --surface-raised: #322e31;
+  --track: #2f2b2e; --border: #423c3f; --border-strong: #5e5255;
+  --text: #f0e2dc; --text-muted: #c4aaa3; --text-dim: #85746f;
+  --accent: #ff6f61; --accent-rgb: 255, 111, 97; --on-accent: #1c0f0d;
+  --info: #7fd8d0; --info-rgb: 127, 216, 208;
+  --danger: #ffb36b; --danger-rgb: 255, 179, 107;
+  --focus: #ff6f61;
+  --editor-active-line: #19171a; --editor-selection: #4a2a27;
+  --syn-var: #f0e2dc;
+}
+
+/* Mocha Mousse (2025). */
+.app[data-theme="mocha"] {
+  --bg: #1e1916; --bg-deep: #15110f; --bg-editor: #120f0d; --bg-canvas: #0e0b0a;
+  --surface: #28211d; --surface-hover: #342a25; --surface-raised: #342a25;
+  --track: #30271f; --border: #463a33; --border-strong: #6b574b;
+  --text: #eadcd0; --text-muted: #bfa794; --text-dim: #85725f;
+  --accent: #c49a82; --accent-rgb: 196, 154, 130; --on-accent: #1a120e;
+  --info: #a8d0c0; --info-rgb: 168, 208, 192;
+  --danger: #ff8f80; --danger-rgb: 255, 143, 128;
+  --focus: #a47864;
+  --editor-active-line: #1b1613; --editor-selection: #3f3128;
+  --syn-var: #eadcd0;
+}
+
+/* Ultra Violet (2018). */
+.app[data-theme="violet"] {
+  --bg: #1a1424; --bg-deep: #120e1a; --bg-editor: #0f0b16; --bg-canvas: #0b0812;
+  --surface: #221a30; --surface-hover: #2d2240; --surface-raised: #2d2240;
+  --track: #2a2040; --border: #3d2f57; --border-strong: #5f4b8b;
+  --text: #e5dcf5; --text-muted: #b3a3d1; --text-dim: #7a6c96;
+  --accent: #a58fe0; --accent-rgb: 165, 143, 224; --on-accent: #120e1a;
+  --info: #8fe3ff; --info-rgb: 143, 227, 255;
+  --danger: #ff8fa8; --danger-rgb: 255, 143, 168;
+  --focus: #5f4b8b;
+  --editor-active-line: #17111f; --editor-selection: #33264d;
+  --syn-var: #e5dcf5;
+}
+
+/* Cloud Dancer (2026): the light theme. The drawing stays on a dark screen
+   (its glows need one), so whatever sits over it — the library, the error
+   banner, the reveal-code button — keeps a dark slate palette of its own. */
+.app[data-theme="cloud"] {
+  color-scheme: light;
+  --bg: #f0eee9; --bg-deep: #e6e3dc; --bg-editor: #f7f6f2; --bg-canvas: #1e2026;
+  --surface: #ffffff; --surface-hover: #ece9e2; --surface-raised: #ece9e2;
+  --track: #dcd8cf; --border: #cfcac0; --border-strong: #a9a296;
+  --text: #2b2a28; --text-muted: #5e5a53; --text-dim: #8a857b;
+  --accent: #4a5a78; --accent-rgb: 74, 90, 120; --on-accent: #ffffff;
+  --info: #2f7fa8; --info-rgb: 47, 127, 168;
+  --danger: #c0392b; --danger-rgb: 192, 57, 43;
+  --focus: #4a5a78;
+  --sheen-rgb: 0, 0, 0;
+  --editor-active-line: #efece5; --editor-selection: #d9e2ef;
+  --syn-keyword: #8a3fb0; --syn-comment: #8a9080; --syn-string: #4f7f2a;
+  --syn-number: #c0562b; --syn-atom: #2f5fbf; --syn-type: #a06a00;
+  --syn-var: #2b2a28; --syn-op: #2a7fa0;
+  /* On a light page, a white thumb needs the accent to stand out. */
+  --thumb: #ffffff;
+}
+.app[data-theme="cloud"] .canvas-area {
+  color-scheme: dark;
+  --bg: #262932; --bg-deep: #1a1c22;
+  --surface: #2c2f38; --surface-hover: #363a45; --surface-raised: #363a45;
+  --track: #363a45; --border: #444956; --border-strong: #5d6476;
+  --text: #ebe8e1; --text-muted: #b9b4aa; --text-dim: #8a857b;
+  --accent: #b9c6e0; --accent-rgb: 185, 198, 224; --on-accent: #1e2026;
+  --info: #8fd0ef; --info-rgb: 143, 208, 239;
+  --danger: #ff8a7a; --danger-rgb: 255, 138, 122;
+  --focus: #8796b4;
+  --sheen-rgb: 255, 255, 255;
+  /* Recomputed here, so they follow this palette rather than the page's. */
+  --accent-glow: rgba(var(--accent-rgb), 0.28);
+  --glass: color-mix(in srgb, var(--bg) 70%, var(--bg-deep));
+  --label: color-mix(in srgb, var(--border-strong) 40%, var(--text-muted));
+}
+/* The drawing picker's chevron is an inline image, so it can't use a token. */
+.app[data-theme="cloud"] .drawing-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235e5a53' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid var(--border);
+  background: var(--bg-deep);
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: color-mix(in srgb, var(--surface-raised) 30%, var(--border)); }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+.code-title {
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* The drop-down of drawings, in the code header where the title was. */
+.drawing-picker { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.drawing-select-wrap { min-width: 0; display: flex; }
+.drawing-select {
+  -webkit-appearance: none;
+  appearance: none;
+  max-width: 100%;
+  padding: 5px 30px 5px 10px;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  background-color: transparent;
+  /* A small chevron, drawn inline so there's no image file to deploy. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b8a888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 200ms ease;
+}
+.drawing-select:hover { background-color: var(--surface-hover); border-color: var(--border); }
+.drawing-select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+/* The open list uses the browser's own menu; keep its colours readable. */
+.drawing-select option { color: var(--text); background: var(--surface); font-family: var(--ui-font); }
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--bg-editor);
+  transition: background-color 250ms ease;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+/* CodeMirror's own colours come from the theme too; ease them along. */
+.code-editor .cm-editor, .code-editor .cm-gutters {
+  transition: background-color 250ms ease, color 250ms ease;
+}
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-editor);
+  overflow: hidden;
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: var(--accent); }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: var(--label);
+  font-family: var(--ui-font);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: var(--info);
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: var(--text-dim); font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-canvas);
+  container-type: size;
+  transition: background-color 250ms ease;
+}
+
+/* The right column: the drawing above, the control panel below. */
+.anim-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* The controls below lay themselves out by this column's width (with
+     @container), not the window's: how wide it is depends on the code
+     column too. */
+  container: anim-col / inline-size;
+}
+.anim-col .canvas-area { min-height: 0; }
+
+/* ── Control panel (below the drawing) ──────────────────────────────────── */
+
+.control-panel {
+  /* Buttons beside the sliders, and the music bar as a row of its own. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "transport sliders"
+    "music     music";
+  align-items: center;
+  gap: 14px 22px;
+  min-width: 0;
+  padding: 14px 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-deep) 80%, var(--bg)), var(--bg-deep));
+  border-top: 1px solid var(--border);
+  transition: border-color 250ms ease;
+}
+
+/* ── Music bar (the last row of the control panel) ──────────────────────── */
+
+.music-bar {
+  grid-area: music;
+  min-width: 0;
+  /* Two rows at every width: the buttons, track, volume, library and ＋ on
+     top, and the progress (time, seek bar, length) across the whole bar
+     below. In one row the fixed-size controls left the seek bar short and
+     stranded in the middle of wide windows. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "buttons  info     volume   add"
+    "progress progress progress progress";
+  align-items: center;
+  gap: 10px 14px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 70%, var(--bg));
+  border-radius: 8px;
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+/* While files are dragged over the page, the bar shows where they'll go. */
+.dragging-files .music-bar {
+  background: rgba(var(--accent-rgb), 0.06);
+  box-shadow: 0 0 0 2px var(--accent-glow), inset 0 0 24px rgba(var(--accent-rgb), 0.08);
+}
+
+.music-buttons { grid-area: buttons; display: flex; gap: 6px; }
+.music-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: -2px;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease,
+    box-shadow 220ms ease, transform 120ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.music-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--accent); border-color: var(--border-strong); }
+.music-btn:active:not(:disabled) { transform: scale(0.88); }
+.music-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.music-btn:disabled { opacity: 0.35; cursor: default; }
+.music-btn.is-active {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 4px 14px rgba(var(--accent-rgb), 0.18);
+}
+/* The library button and ＋ sit together at the far right. */
+.music-extra { grid-area: add; display: flex; gap: 6px; }
+.music-extra .music-btn { letter-spacing: 0; font-size: 15px; }
+
+/* The Library button: a pill with a list icon, the word "Library" and the
+   number of songs, so the song selector is easy to find. */
+.music-library-btn {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 11px;
+  background: color-mix(in srgb, var(--surface) 70%, var(--surface-hover));
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease,
+    box-shadow 220ms ease, transform 120ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.music-library-btn svg { display: block; flex-shrink: 0; }
+.music-library-btn:hover { background: var(--surface-raised); border-color: var(--focus); }
+.music-library-btn:active { transform: scale(0.94); }
+.music-library-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.library-btn-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* Open: lit, like the other active buttons. */
+.music-library-btn.is-active {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 4px 14px rgba(var(--accent-rgb), 0.18);
+}
+.music-library-btn.is-active .library-btn-count { background: var(--on-accent); color: var(--accent); }
+.music-info {
+  grid-area: info;
+  min-width: 0;
+  /* The cover, then the title over the position and tempo. */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* It's a button (it opens the library) that should read as plain text. */
+  margin: -4px -8px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.music-info > * { max-width: 100%; }
+.music-info-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.music-info-text > * { max-width: 100%; }
+
+/* Album covers: a square tile with a faint note underneath, which shows when
+   a track has no art (or it hasn't loaded yet). The image fills the tile. */
+.cover {
+  position: relative;
+  flex-shrink: 0;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--surface-raised), color-mix(in srgb, var(--bg-deep) 50%, var(--surface)));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.cover::before {
+  content: "♪";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(var(--accent-rgb), 0.35);
+  font-size: 15px;
+}
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.music-cover { width: 40px; height: 40px; border-radius: 6px; }
+.library-cover { width: 40px; height: 40px; border-radius: 5px; }
+.music-info:hover { background: rgba(var(--accent-rgb), 0.06); }
+.music-info:hover .music-empty { color: var(--text-muted); }
+.music-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.music-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 500;
+}
+.music-position, .music-empty {
+  color: var(--text-dim);
+  font-family: var(--ui-font);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.music-empty { white-space: normal; }
+
+/* The beat readout, after the track's position: a dot that pulses on each
+   beat (--pulse runs from 1 on the beat down to 0 before the next, set by the
+   app every frame) and the tempo. */
+.beat-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.beat-dot {
+  --pulse: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: calc(0.3 + 0.7 * var(--pulse));
+  transform: scale(calc(0.75 + 0.55 * var(--pulse)));
+  box-shadow: 0 0 calc(10px * var(--pulse)) calc(2px * var(--pulse)) rgba(var(--accent-rgb), 0.55);
+}
+/* "detected", after the tempo: quieter, so the number leads. */
+.beat-detected {
+  color: var(--text-dim);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+/* While the track is being analysed. */
+.beat-readout.is-finding { animation: beat-finding 1.4s ease-in-out infinite; }
+@keyframes beat-finding {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.music-progress {
+  grid-area: progress;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* The elapsed time: rolling digits, like the sliders' values. */
+.music-time {
+  position: relative;
+  flex-shrink: 0;
+  width: 5ch;
+  height: 22px;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.music-time .slider-value-characters { padding: 0; }
+.music-duration {
+  flex-shrink: 0;
+  min-width: 5ch;
+  color: var(--text-dim);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.music-seek:disabled { opacity: 0.4; cursor: default; }
+
+/* Volume: the speaker button (mute) and a short fader. */
+.music-volume {
+  grid-area: volume;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.music-mute { letter-spacing: 0; }
+.music-mute svg { display: block; }
+.volume-fader { width: 84px; }
+/* Muted: the fader dims (its fill already reads 0), the speaker shows a ✕. */
+.music-volume.is-muted .volume-fader { opacity: 0.45; }
+.music-volume.is-muted .music-mute { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, var(--surface)); }
+
+/* Reset / Play / Pause */
+.transport { grid-area: transport; display: flex; gap: 6px; }
+.transport-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 54px;
+  padding: 7px 10px 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease,
+    box-shadow 220ms ease, transform 120ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.transport-btn:hover { background: var(--surface-hover); color: var(--accent); border-color: var(--border-strong); }
+.transport-btn:active { transform: scale(0.9); }
+.transport-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.transport-btn.is-active {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 4px 14px rgba(var(--accent-rgb), 0.18);
+}
+.transport-icon { font-size: 14px; line-height: 1; letter-spacing: -2px; }
+.transport-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Sliders: a label, the value (which blurs in when it changes), the track. */
+.sliders {
+  grid-area: sliders;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slider-row {
+  display: grid;
+  grid-template-columns: 44px 58px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.slider-label {
+  color: var(--label);
+  font-family: var(--ui-font);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.slider-value {
+  position: relative;
+  text-align: right;
+  color: var(--accent);
+  font-family: var(--ui-font);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+/* The value doubles as a text field: it reads as plain text until hovered, and
+   looks like a field once clicked into. */
+.slider-value-input {
+  width: 100%;
+  padding: 2px 6px;
+  text-align: right;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: text;
+  caret-color: var(--accent);
+  transition: background 150ms ease, border-color 150ms ease, box-shadow 200ms ease;
+}
+/* Until it's clicked into, the field's own text is invisible, and the value
+   is seen through the character layer drawn over it instead. */
+.slider-value-input:not(:focus) { color: transparent; }
+.slider-value-input:focus + .slider-value-characters { visibility: hidden; }
+
+/* The value, one span per character, laid exactly over the field's text
+   (inside its 1px border and 6px padding). Clicks pass through to the field. */
+.slider-value-characters {
+  position: absolute;
+  inset: 0;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: pre;
+  pointer-events: none;
+  /* Not clipped: a fast roll starts well past the field's edge, and clipping
+     it there would cut digits (and their trails) off mid-roll. */
+  overflow: visible;
+}
+/* Only characters that changed are new elements, so only they play this. A
+   rising value rolls its new digits up from below (--roll: 1); a falling one,
+   down from above (--roll: -1). It's one animation steered by a variable,
+   because changing an element's animation-name restarts it, which would make
+   every digit roll whenever the direction flipped. */
+.slider-value-slot, .slider-value-character { display: inline-block; }
+.rolling-up { --roll: 1; }
+.rolling-down { --roll: -1; }
+.slider-value-character {
+  animation: roll-in 460ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.slider-value-input:hover { border-color: var(--border); background: color-mix(in srgb, var(--bg-deep) 50%, var(--surface)); }
+.slider-value-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+/* A soft roll: the new digit glides a short way in from the direction it's
+   moving, fading up from clear while a light softness and a short trail of
+   fading copies (text-shadows, split red/cyan for a little chromatic
+   aberration) melt into it. It eases out with no overshoot, so it settles
+   rather than lands. */
+@keyframes roll-in {
+  0% {
+    opacity: 0;
+    filter: blur(0.5px);
+    transform: translateY(calc(var(--roll, 1) * 0.28em)) scaleY(1.06);
+    text-shadow:
+      -0.04em calc(var(--roll, 1) * 0.05em) rgba(255, 70, 95, 0.34),
+      0.04em calc(var(--roll, 1) * 0.1em) rgba(70, 215, 255, 0.3),
+      -0.03em calc(var(--roll, 1) * 0.15em) rgba(255, 70, 95, 0.18),
+      0.03em calc(var(--roll, 1) * 0.2em) rgba(70, 215, 255, 0.14);
+  }
+  45% {
+    opacity: 0.9;
+    filter: blur(0.15px);
+    transform: translateY(calc(var(--roll, 1) * 0.05em)) scaleY(1.015);
+    text-shadow:
+      -0.02em calc(var(--roll, 1) * 0.02em) rgba(255, 70, 95, 0.153),
+      0.02em calc(var(--roll, 1) * 0.04em) rgba(70, 215, 255, 0.135),
+      -0.015em calc(var(--roll, 1) * 0.06em) rgba(255, 70, 95, 0.081),
+      0.015em calc(var(--roll, 1) * 0.08em) rgba(70, 215, 255, 0.063);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    text-shadow:
+      0 0 rgba(255, 70, 95, 0),
+      0 0 rgba(70, 215, 255, 0),
+      0 0 rgba(255, 70, 95, 0),
+      0 0 rgba(70, 215, 255, 0);
+  }
+}
+
+/* The range input itself, styled from scratch. The fill runs between
+   --fill-from and --fill-to (percentages set by the app), so the speed
+   slider can fill outward from 0 in either direction. */
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.slider:focus { outline: none; }
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,
+    var(--track) var(--fill-from), var(--accent) var(--fill-from),
+    var(--accent) var(--fill-to), var(--track) var(--fill-to));
+  transition: height 150ms ease;
+}
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg,
+    var(--track) var(--fill-from), var(--accent) var(--fill-from),
+    var(--accent) var(--fill-to), var(--track) var(--fill-to));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--thumb);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 220ms ease;
+}
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--thumb);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 180ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 220ms ease;
+}
+.slider:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 5px var(--accent-glow), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.slider:hover::-moz-range-thumb { transform: scale(1.12); box-shadow: 0 0 0 5px var(--accent-glow), 0 2px 6px rgba(0, 0, 0, 0.5); }
+/* Pressing the thumb pops it and spreads a soft halo around it. */
+.slider:active::-webkit-slider-thumb { transform: scale(1.35); box-shadow: 0 0 0 10px var(--accent-glow), 0 2px 10px rgba(0, 0, 0, 0.6); }
+.slider:active::-moz-range-thumb { transform: scale(1.35); box-shadow: 0 0 0 10px var(--accent-glow), 0 2px 10px rgba(0, 0, 0, 0.6); }
+.slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(var(--info-rgb), 0.45); }
+.slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(var(--info-rgb), 0.45); }
+
+/* The time slider: the time so far where the other sliders show their value,
+   and the drawing's length after the track, like the music bar's. canvas.mjs
+   fills them in and moves the fill (--fill-to) every frame. */
+.time-row { grid-template-columns: 44px 58px minmax(0, 1fr) auto; }
+.time-now { padding-right: 7px; white-space: nowrap; }
+.time-slider { --fill-from: 0%; --fill-to: 0%; }
+.time-end {
+  min-width: 6ch;
+  color: var(--text-dim);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Nothing drawn yet: there's no time to move through. */
+.time-slider:disabled { cursor: default; opacity: 0.45; }
+.time-slider:disabled::-webkit-slider-thumb { transform: none; box-shadow: none; }
+.time-slider:disabled::-moz-range-thumb { transform: none; box-shadow: none; }
+
+/* Narrow windows: stack the buttons above the sliders. */
+/* Narrow (split screen): the playback buttons go above the sliders too. */
+@container anim-col (max-width: 560px) {
+  .control-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "transport" "sliders" "music";
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .transport { justify-content: center; }
+  /* The track gets a row of its own, so its name isn't squeezed by the
+     buttons on either side. */
+  .music-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "buttons  volume   add"
+      "info     info     info"
+      "progress progress progress";
+  }
+  .music-volume { justify-content: flex-end; }
+}
+/* Very narrow: smaller buttons and labels, so nothing is squeezed out. */
+@container anim-col (max-width: 380px) {
+  .transport-btn { min-width: 0; flex: 1; }
+  .transport { width: 100%; }
+  .slider-row { grid-template-columns: 40px 52px minmax(0, 1fr); gap: 8px; }
+  .time-row { grid-template-columns: 40px 52px minmax(0, 1fr) auto; }
+  .volume-fader { width: 56px; }
+  .music-progress { gap: 8px; }
+  /* Room is short: the Library button keeps its icon and count only. */
+  .library-btn-label { display: none; }
+  .music-library-btn { padding: 0 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider-value-character, .beat-readout.is-finding { animation: none; }
+  .transport-btn, .music-btn, .slider::-webkit-slider-thumb, .slider::-moz-range-thumb { transition: none; }
+}
+
+/* The current code's error, along the bottom of the animation area. The canvas
+   behind it keeps showing the last drawing that worked. */
+.error-banner {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--bg-canvas));
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, color-mix(in srgb, var(--danger) 13%, var(--bg-canvas)) 92%, transparent);
+  color: color-mix(in srgb, var(--danger) 30%, white);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.error-label {
+  flex-shrink: 0;
+  color: var(--danger);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.error-message { flex: 1; min-width: 0; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+
+/* The "React to music" guide: a second .reference panel, with prose and an
+   example to copy. It scrolls on its own so it can't squeeze out the editor. */
+.music-guide .reference-body { max-height: 45vh; overflow-y: auto; }
+.music-guide-text {
+  margin: 8px 0 0;
+  color: color-mix(in srgb, var(--text-dim) 55%, var(--text-muted));
+  font-family: var(--ui-font);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.music-guide-code {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bg-deep) 60%, var(--surface));
+  color: var(--info);
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+  user-select: text;
+}
+
+/* ── Library (the song list, over the bottom of the drawing) ────────────── */
+
+/* A dark glass card: the drawing shows through it, blurred. It's always in
+   the page (inert while hidden), so it can fade and rise in and sink out;
+   visibility waits for the fade-out to end before hiding it. */
+.library {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 20;
+  width: min(520px, calc(100% - 24px));
+  /* Short enough that some of the drawing is always in view above it. */
+  max-height: min(440px, 72cqh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--ui-font);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%),
+    color-mix(in srgb, var(--glass) 66%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(var(--accent-rgb), 0.14);
+  border-radius: 18px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 18px) scale(0.97);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 180ms ease,
+    transform 240ms cubic-bezier(0.4, 0, 0.6, 1),
+    visibility 0s linear 240ms;
+}
+.library.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  transition:
+    opacity 220ms ease,
+    transform 380ms cubic-bezier(0.2, 1.25, 0.4, 1),
+    visibility 0s;
+}
+
+/* Title and count, ✕, and the search box beneath them. */
+.library-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 14px 12px 18px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.09);
+}
+.library-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.library-title {
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.library-count {
+  color: color-mix(in srgb, var(--text-dim) 75%, var(--text-muted));
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.library-close {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: rgba(var(--sheen-rgb), 0.04);
+  border: 1px solid rgba(var(--sheen-rgb), 0.06);
+  border-radius: 50%;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: background 150ms ease, color 150ms ease;
+}
+.library-close:hover { background: rgba(var(--sheen-rgb), 0.1); color: var(--accent); }
+.library-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.library-search {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  /* A small magnifying glass, inline so there's no image file to deploy. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.6' fill='none' stroke='%237a8a9a' stroke-width='1.6'/%3E%3Cpath d='M10.5 10.5l3.2 3.2' stroke='%237a8a9a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+      no-repeat 12px center,
+    color-mix(in srgb, var(--bg-deep) 45%, transparent);
+  border: 1px solid rgba(var(--sheen-rgb), 0.07);
+  border-radius: 10px;
+  caret-color: var(--accent);
+  transition: border-color 150ms ease, box-shadow 200ms ease, background-color 150ms ease;
+}
+.library-search::placeholder { color: color-mix(in srgb, var(--text-dim) 85%, var(--bg)); }
+.library-search:focus {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.library-search:disabled { opacity: 0.5; }
+
+/* The songs: this part scrolls, not the page or the drawing. */
+.library-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-rgb), 0.22) transparent;
+}
+
+/* A song: its number (or equalizer), title over artist, and tempo. */
+.library-row {
+  display: grid;
+  grid-template-columns: 30px 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 12px 7px 6px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.library-row:hover { background: rgba(var(--sheen-rgb), 0.055); }
+.library-row:active { background: rgba(var(--sheen-rgb), 0.085); }
+.library-row:focus-visible {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.library-row.is-current {
+  background: rgba(var(--accent-rgb), 0.09);
+  border-color: rgba(var(--accent-rgb), 0.14);
+}
+.library-number {
+  display: flex;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.library-row.is-current .library-number { color: var(--accent); }
+.library-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.library-song, .library-artist {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.library-song { color: color-mix(in srgb, var(--text) 55%, var(--accent)); font-size: 13.5px; font-weight: 500; }
+.library-row.is-current .library-song { color: var(--accent); }
+.library-artist { color: color-mix(in srgb, var(--text-dim) 75%, var(--text-muted)); font-size: 12px; }
+.library-bpm {
+  color: var(--label);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The playing song's equalizer: four bars bouncing out of step. */
+.library-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.library-eq span {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+  animation: library-eq 900ms ease-in-out infinite alternate;
+}
+.library-eq span:nth-child(1) { animation-delay: -200ms; transform: scaleY(0.5); }
+.library-eq span:nth-child(2) { animation-delay: -650ms; transform: scaleY(0.9); }
+.library-eq span:nth-child(3) { animation-delay: -400ms; transform: scaleY(0.35); }
+.library-eq span:nth-child(4) { animation-delay: -800ms; transform: scaleY(0.7); }
+.library-eq span:nth-child(2n) { animation-duration: 700ms; }
+@keyframes library-eq {
+  0% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.45); }
+}
+
+/* No songs, or none matching the search. */
+.library-empty {
+  padding: 22px 22px 24px;
+  color: color-mix(in srgb, var(--text-dim) 55%, var(--text-muted));
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+}
+.library-empty code {
+  padding: 1px 5px;
+  color: var(--accent);
+  font-family: monospace;
+  font-size: 12px;
+  background: rgba(var(--sheen-rgb), 0.06);
+  border-radius: 4px;
+}
+
+/* Narrow right column: the card spans nearly the whole width, a little
+   tighter. */
+@container anim-col (max-width: 380px) {
+  .library { bottom: 8px; width: calc(100% - 16px); border-radius: 14px; }
+  .library-header { padding: 12px 10px 10px 14px; }
+  .library-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; }
+}
+
+/* Reduced motion (after the rules above, so it wins): the library just
+   appears and disappears, and its equalizer holds still. */
+@media (prefers-reduced-motion: reduce) {
+  .library, .library-row, .library-close, .library-search { transition: none; }
+  .library, .library.is-open { transform: translate(-50%, 0); }
+  .library-eq span { animation: none; }
+}
+
+/* ── Theme picker ────────────────────────────────────────────────────────── */
+
+/* The theme button, at the top right of the drawing. Its icon is a small
+   colour wheel. */
+.theme-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 21;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 8px;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--glass) 70%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(var(--accent-rgb), 0.16);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease,
+    transform 120ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.theme-btn:hover { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.4); }
+.theme-btn:active { transform: scale(0.94); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-btn.is-active { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.5); }
+.theme-btn-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(#ffbe98, #e0457a, #a58fe0, #6fb1ec, #a8d0c0, #ffcb6b, #ffbe98);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--glass) 70%, transparent),
+    0 0 0 1px rgba(var(--accent-rgb), 0.3);
+}
+
+/* The picker: a glass card like the song library, dropping from the button. */
+.themes {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  z-index: 20;
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 64px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--ui-font);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 40%),
+    color-mix(in srgb, var(--glass) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(var(--accent-rgb), 0.14);
+  border-radius: 18px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px) scale(0.97);
+  transform-origin: 100% 0;
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.4, 0, 0.6, 1),
+    visibility 0s linear 220ms;
+}
+.themes.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    transform 340ms cubic-bezier(0.2, 1.25, 0.4, 1),
+    visibility 0s;
+}
+.themes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 6px 18px;
+}
+.themes-title { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: 0.01em; }
+.themes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
+  padding: 8px 14px 16px;
+  overflow-y: auto;
+}
+
+/* One theme: a miniature of the app in its colours, its name, and a note. */
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px 6px 8px;
+  text-align: left;
+  color: inherit;
+  background: rgba(var(--sheen-rgb), 0.03);
+  border: 1px solid rgba(var(--sheen-rgb), 0.06);
+  border-radius: 12px;
+  cursor: pointer;
+  font: inherit;
+  transition: background 160ms ease, border-color 160ms ease,
+    transform 160ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.theme-card:hover { background: rgba(var(--sheen-rgb), 0.07); transform: translateY(-2px); }
+.theme-card:active { transform: scale(0.97); }
+.theme-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-card.is-chosen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.theme-preview {
+  position: relative;
+  display: block;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--p-canvas);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.theme-preview > span { position: absolute; display: block; }
+/* A code panel down the left, with lines of text in it. */
+.theme-preview-panel { left: 0; top: 0; bottom: 0; width: 38%; background: var(--p-panel); }
+.theme-preview-text {
+  left: 7px; top: 10px; width: 24%; height: 3px; border-radius: 2px;
+  background: var(--p-text);
+  opacity: 0.75;
+  box-shadow: 0 8px 0 -0.5px var(--p-text), 0 16px 0 var(--p-text), 0 24px 0 -0.5px var(--p-text);
+}
+/* The control panel beneath the drawing, with an accent button in it. */
+.theme-preview-controls { left: 38%; right: 0; bottom: 0; height: 22px; background: var(--p-bg); }
+.theme-preview-accent {
+  right: 10px; bottom: 8px; width: 22%; height: 8px; border-radius: 4px;
+  background: var(--p-accent);
+}
+/* A stroke of the drawing, in the theme's line colour. */
+.theme-preview-line {
+  left: 48%; top: 14px; width: 34%; height: 26px;
+  border-top: 2px solid var(--p-line);
+  border-right: 2px solid var(--p-line);
+  border-radius: 0 14px 0 0;
+  filter: drop-shadow(0 0 3px var(--p-line));
+}
+.theme-card-text { display: flex; flex-direction: column; gap: 1px; padding: 0 3px; min-width: 0; }
+.theme-card-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.theme-card.is-chosen .theme-card-name { color: var(--accent); }
+.theme-card-note { font-size: 10.5px; color: var(--text-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .themes, .themes.is-open, .theme-card, .theme-btn { transition: none; }
+}
+
+/* ── Drawing menu (rename, duplicate, delete) ────────────────────────────── */
+
+.drawing-menu { position: relative; flex-shrink: 0; }
+.drawing-menu-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+  letter-spacing: 0;
+  color: var(--text-muted);
+  background: transparent;
+  border-color: transparent;
+  border-radius: 6px;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.drawing-menu-btn:hover,
+.drawing-menu-btn.is-active { color: var(--accent); background: var(--surface-hover); border-color: var(--border); }
+.drawing-menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Catches a click anywhere else, to close the menu. */
+.drawing-menu-backdrop { position: fixed; inset: 0; z-index: 30; }
+.drawing-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 31;
+  min-width: 170px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+  animation: drawing-menu-in 160ms cubic-bezier(0.2, 1.2, 0.4, 1);
+  transform-origin: 0 0;
+}
+@keyframes drawing-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+}
+.drawing-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.drawing-menu-item:hover:not(:disabled) { background: var(--surface-hover); color: var(--accent); }
+.drawing-menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.drawing-menu-item:disabled { opacity: 0.4; cursor: not-allowed; }
+.drawing-menu-item:last-child:not(:disabled):hover { color: var(--danger); }
+.drawing-menu-icon { width: 14px; text-align: center; color: var(--text-dim); }
+@media (prefers-reduced-motion: reduce) { .drawing-menu-list { animation: none; } }
+
+/* ── Beat sync (beside the track info) ───────────────────────────────────── */
+
+.music-info-wrap {
+  grid-area: info;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.music-info-wrap .music-info { grid-area: auto; flex: 0 1 auto; }
+.beat-sync {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.beat-sync-btn,
+.beat-sync-amount {
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.beat-sync-btn { width: 20px; font-size: 13px; line-height: 1; }
+.beat-sync-amount {
+  min-width: 46px;
+  padding: 0 4px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 9.5px;
+}
+.beat-sync.is-moved .beat-sync-amount {
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.beat-sync-btn:hover:not(:disabled),
+.beat-sync-amount:hover:not(:disabled) { background: var(--surface-hover); color: var(--accent); }
+.beat-sync-btn:focus-visible,
+.beat-sync-amount:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.beat-sync-btn:disabled { opacity: 0.35; cursor: default; }
+.beat-sync-amount:disabled { cursor: default; }
+
+/* ── Canvas tools (Sketch, Theme) ────────────────────────────────────────── */
+
+/* The buttons over the top right of the drawing, in a row. */
+.canvas-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 21;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: calc(100% - 60px);
+}
+.canvas-tools .theme-btn { position: static; }
+/* A tool button: the same glass pill as the Theme button. */
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 9px;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--glass) 70%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(var(--accent-rgb), 0.16);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease,
+    transform 120ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.tool-btn:hover { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.4); }
+.tool-btn:active { transform: scale(0.94); }
+.tool-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tool-btn.is-active { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.5); }
+.tool-icon { font-size: 13px; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .tool-btn { transition: none; } }
+
+/* While sketching: the hint and the sketch buttons, in place of the tools. */
+.sketch-bar { align-items: center; max-width: calc(100% - 24px); }
+.sketch-hint {
+  padding: 6px 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  background: color-mix(in srgb, var(--glass) 70%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-radius: 999px;
+}
+.tool-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+.tool-btn.is-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.tool-btn.is-primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); }
+
+/* The 🎲 button: a little spin when pressed. */
+.roll-btn { font-size: 15px; }
+.roll-btn:active { transform: rotate(-25deg) scale(0.9); }
+@media (prefers-reduced-motion: reduce) { .roll-btn:active { transform: none; } }
