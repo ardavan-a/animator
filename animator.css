@@ -465,7 +465,11 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   cursor: pointer;
   font: inherit;
   font-size: 12px;
-  letter-spacing: -2px;
+  /* A gap between the two bars of the pause icon (❚❚), so it doesn't read as
+     a stop square; the indent balances the space letter-spacing leaves after
+     the last glyph, so every icon stays centred. */
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease,
     box-shadow 220ms ease, transform 120ms cubic-bezier(0.3, 1.6, 0.5, 1);
 }
@@ -481,7 +485,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 /* The library button and ＋ sit together at the far right. */
 .music-extra { grid-area: add; display: flex; gap: 6px; }
-.music-extra .music-btn { letter-spacing: 0; font-size: 15px; }
+.music-extra .music-btn { letter-spacing: 0; text-indent: 0; font-size: 15px; }
 
 /* The Library button: a pill with a list icon, the word "Library" and the
    number of songs, so the song selector is easy to find. */
@@ -602,20 +606,29 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   letter-spacing: 0.04em;
 }
 .music-empty { white-space: normal; }
+/* The position and tempo stay on one line, cut short with … if room is short. */
+.music-position {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /* The beat readout, after the track's position: a dot that pulses on each
    beat (--pulse runs from 1 on the beat down to 0 before the next, set by the
    app every frame) and the tempo. */
 .beat-readout {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  /* Inline (not inline-flex), so a readout that runs out of room ends in an
+     ellipsis rather than being clipped. */
+  display: inline;
   margin-left: 8px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 .beat-dot {
   --pulse: 0;
+  display: inline-block;
+  vertical-align: middle;
+  margin: -2px 5px 0 0;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -626,6 +639,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 }
 /* "detected", after the tempo: quieter, so the number leads. */
 .beat-detected {
+  margin-left: 5px;
   color: var(--text-dim);
   font-size: 10px;
   text-transform: uppercase;
@@ -674,7 +688,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   align-items: center;
   gap: 6px;
 }
-.music-mute { letter-spacing: 0; }
+.music-mute { letter-spacing: 0; text-indent: 0; }
 .music-mute svg { display: block; }
 .volume-fader { width: 84px; }
 /* Muted: the fader dims (its fill already reads 0), the speaker shows a ✕. */
@@ -708,7 +722,15 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-glow), 0 4px 14px rgba(var(--accent-rgb), 0.18);
 }
-.transport-icon { font-size: 14px; line-height: 1; letter-spacing: -2px; }
+.transport-icon {
+  font-size: 14px;
+  line-height: 1;
+  /* A gap between the two bars of the pause icon (❚❚), so it doesn't read as
+     a stop square; the indent balances the space letter-spacing leaves after
+     the last glyph, so every icon stays centred. */
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+}
 .transport-label {
   font-size: 10px;
   text-transform: uppercase;
@@ -920,8 +942,12 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
     padding: 12px 14px;
   }
   .transport { justify-content: center; }
-  /* The track gets a row of its own, so its name isn't squeezed by the
-     buttons on either side. */
+}
+/* Not wide enough for the buttons, track, beat sync, volume and library in
+   one row (about 880px, which includes laptops with the code open): the track
+   gets a row of its own, so its name isn't squeezed by the buttons on either
+   side. */
+@container anim-col (max-width: 880px) {
   .music-bar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
